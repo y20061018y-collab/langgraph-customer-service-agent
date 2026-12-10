@@ -20,8 +20,8 @@ python -m http.server 18766 --bind 127.0.0.1 --directory docs/portfolio
 | `assets/ticket-pending.png` | 录制前的待处理演示工单 |
 | `assets/ticket-completed.png` | 真实数据库中的已完成工单和处理记录 |
 | `assets/workspace-mobile.png`、`assets/ticket-mobile.png` | 手机端实际页面截图 |
-| `assets/ticket-workflow.mp4` | 48.6 秒静音工单流程实录，1920 × 1080、H.264、30 fps |
-| `assets/ai-ticket-workflow.mp4` | 新增 94.6 秒真实本地千问、订单查询、明确建单及人工处理实录；案例页当前主视频 |
+| [ticket-workflow.mp4](https://github.com/y20061018y-collab/langgraph-customer-service-agent/releases/download/portfolio-assets/ticket-workflow.mp4)（Release 资产） | 48.6 秒静音工单流程实录，1920 × 1080、H.264、30 fps |
+| [ai-ticket-workflow.mp4](https://github.com/y20061018y-collab/langgraph-customer-service-agent/releases/download/portfolio-assets/ai-ticket-workflow.mp4)（Release 资产） | 新增 94.6 秒真实本地千问、订单查询、明确建单及人工处理实录；案例页当前主视频 |
 | `screenshots.json` | 截图的页面来源、时间和 SHA-256 |
 | `recording-evidence.json` | 录制步骤、两次真实 PATCH 结果、刷新验证和视频 SHA-256 |
 | `ai-recording-evidence.json`、`ollama-live-checks.json` | 新增真实模型录制轨迹、工具/编号一致性检查与人工审阅限制 |
