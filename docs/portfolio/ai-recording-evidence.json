@@ -1,0 +1,96 @@
+{
+  "recorded_at": "2026-12-10T06:44:19.129Z",
+  "mode": "real-browser-real-api-real-postgresql",
+  "business_data": "simulated",
+  "llm_calls": "real model; internal call count not instrumented",
+  "chat_model": "qwen3:14b",
+  "audio": "silent-browser-recording",
+  "ticket_id": 3,
+  "steps": [
+    {
+      "seconds": 1.4,
+      "text": "有序客服：从售后咨询，到人工跟进"
+    },
+    {
+      "seconds": 6.42,
+      "text": "查询正常订单，查看真实物流信息"
+    },
+    {
+      "seconds": 72.41,
+      "text": "本轮查询未建单，展开查看执行记录"
+    },
+    {
+      "seconds": 78.51,
+      "text": "用户明确要求后，再创建人工工单"
+    },
+    {
+      "seconds": 142.4,
+      "text": "工单已写入数据库，进入详情继续处理"
+    },
+    {
+      "seconds": 146.58,
+      "text": "查看客户反馈、物流状态与已有记录"
+    },
+    {
+      "seconds": 152.11,
+      "text": "填写处理说明，再开始人工跟进"
+    },
+    {
+      "seconds": 158.7,
+      "text": "状态已更新，处理说明同步写入数据库"
+    },
+    {
+      "seconds": 164.25,
+      "text": "记录处理结论，将工单标记为完成"
+    },
+    {
+      "seconds": 170.75,
+      "text": "创建、跟进、完成：处理过程可以回看"
+    },
+    {
+      "seconds": 176.35,
+      "text": "刷新后，状态与三条处理记录仍然保留"
+    }
+  ],
+  "api_checks": [
+    {
+      "action": "real-model-chat",
+      "http_status": 200,
+      "tools": [
+        "query_order"
+      ],
+      "reply": "您的订单12345状态为【已发货】，物流状态正常。最新物流信息显示：快件已到达【上海转运中心】，预计明日送达。您可留意快递员联系信息，保持电话畅通以便接收包裹。",
+      "retrieval_statuses": []
+    },
+    {
+      "action": "real-model-chat",
+      "http_status": 200,
+      "tools": [
+        "create_ticket"
+      ],
+      "reply": "工单号：3，状态：待处理",
+      "retrieval_statuses": []
+    },
+    {
+      "action": "start-processing",
+      "http_status": 200,
+      "status": "处理中"
+    },
+    {
+      "action": "complete",
+      "http_status": 200,
+      "status": "已完成"
+    }
+  ],
+  "persistence_verified": true,
+  "output": "assets/ai-ticket-workflow.mp4",
+  "sha256": "5fa8309ffa9b68bd3b967b0686dc389f35bf3870878f1abfc77a177cbaa7304a",
+  "postproduction": {
+    "web_output": "assets/ai-ticket-workflow-web.mp4",
+    "web_duration_seconds": 94.533333,
+    "web_sha256": "7b595833f4ca5773d0a461c456865ea59f533609e76bf0c8e37343006d2b4b44",
+    "speedup": "Only the two local-model waiting spans (approximately source 00:09-01:09 and 01:21-02:20) are played at 4x; user actions, API results, ticket transitions, and reload verification remain real interactions. An on-screen note marks the accelerated spans.",
+    "raw_duration_seconds": 183.733333,
+    "raw_output_sha256": "5fa8309ffa9b68bd3b967b0686dc389f35bf3870878f1abfc77a177cbaa7304a"
+  }
+}

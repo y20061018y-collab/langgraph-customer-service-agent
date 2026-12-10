@@ -1,0 +1,145 @@
+{
+  "checked_at": "2026-10-31T12:38:18.956753+00:00",
+  "chat_model": "qwen3:8b",
+  "chat_provider": "local-ollama",
+  "reasoning_effort": "low",
+  "embedding_provider": "zhipu",
+  "embedding_model": "embedding-3",
+  "data": "simulated-business-data",
+  "scope": "small live scenario check, not a full evaluation",
+  "cases": [
+    {
+      "name": "normal_order_no_ticket",
+      "message": "帮我查一下订单12345",
+      "http_status": 200,
+      "elapsed_seconds": 11.4,
+      "response": {
+        "reply": "订单12345当前状态：已发货。物流详情显示快件已到达【上海转运中心】，预计明日送达。订单创建时间为2026年10月31日11:56。请问还有其他需要协助的吗？",
+        "tool_calls": [
+          {
+            "tool_name": "query_order",
+            "tool_input": {
+              "order_id": "12345"
+            },
+            "tool_output": "{\"order_id\": \"12345\", \"user_id\": \"U1001\", \"status\": \"已发货\", \"logistics_status\": \"正常\", \"logistics_detail\": \"快件已到达【上海转运中心】，预计明日送达\", \"created_at\": \"2026-10-31 11:56:27.561253+00:00\"}"
+          }
+        ],
+        "session_id": "a8504b66-f154-4fae-a046-364ff808d94d",
+        "retrievals": []
+      },
+      "passed": true
+    },
+    {
+      "name": "abnormal_order_no_ticket",
+      "message": "帮我查一下订单9527，物流为什么没有更新？",
+      "http_status": 200,
+      "elapsed_seconds": 22.79,
+      "response": {
+        "reply": "订单9527当前状态：已发货。物流异常提示显示快件在【广州转运中心】滞留超过48小时，且物流轨迹未更新。根据知识库检索结果，此类情况建议您：\n1. 通过快递公司官方渠道查询快件实时状态\n2. 联系转运中心核实是否因节假日/系统维护等特殊原因导致延迟\n3. 若72小时内仍未更新，可提供订单号申请人工介入\n\n需要我帮您创建工单跟进吗？",
+        "tool_calls": [
+          {
+            "tool_name": "query_order",
+            "tool_input": {
+              "order_id": "9527"
+            },
+            "tool_output": "{\"order_id\": \"9527\", \"user_id\": \"U1002\", \"status\": \"已发货\", \"logistics_status\": \"异常\", \"logistics_detail\": \"快件在【广州转运中心】滞留超过 48 小时，物流轨迹未更新\", \"created_at\": \"2026-10-31 11:56:27.561253+00:00\"}"
+          }
+        ],
+        "session_id": "221aa244-573d-48d1-b3ea-58904c8d92c3",
+        "retrievals": []
+      },
+      "passed": true
+    },
+    {
+      "name": "explicit_ticket_same_session",
+      "message": "请为这个订单建个工单，人工跟进物流异常",
+      "http_status": 200,
+      "elapsed_seconds": 15.0,
+      "response": {
+        "reply": "工单号：9 已为您创建，当前状态为【待处理】。我们的售后专员将在24小时内与您联系，核实物流异常情况并推进处理进度。建议您保持电话畅通，或可通过【我的订单】-【售后服务】查看工单状态更新。",
+        "tool_calls": [
+          {
+            "tool_name": "create_ticket",
+            "tool_input": {
+              "order_id": "9527",
+              "reason": "物流异常，请求人工跟进"
+            },
+            "tool_output": "{\"ticket_id\": 9, \"order_id\": \"9527\", \"reason\": \"物流异常，请求人工跟进\", \"status\": \"待处理\"}"
+          }
+        ],
+        "session_id": "221aa244-573d-48d1-b3ea-58904c8d92c3",
+        "retrievals": []
+      },
+      "passed": true
+    },
+    {
+      "name": "policy_retrieval",
+      "message": "开增值税专用发票需要提供哪些资料？",
+      "http_status": 200,
+      "elapsed_seconds": 14.17,
+      "response": {
+        "reply": "根据知识库中的信息，开具增值税专用发票需提供以下资料：\n1. 公司抬头\n2. 纳税人识别号\n3. 注册地址及电话\n4. 开户行及账号\n\n注：增值税专用发票开票周期为3-5个工作日，已开发票的订单退货时需一并退回发票或配合冲红处理，否则可能影响退款进度。",
+        "tool_calls": [
+          {
+            "tool_name": "search_knowledge",
+            "tool_input": {
+              "query": "开增值税专用发票需要提供哪些资料"
+            },
+            "tool_output": "从知识库中检索到以下相关片段：\n\n[1]（来源: 11-发票政策，相似度 0.65）\n发票政策\n支持电子普通发票和增值税专用发票，可在下单时选择，或在收货后 30 天内补开。\n电子普通发票在申请后 24 小时内发送至预留邮箱，可自行下载打印，效力等同纸质发票。\n增值税专用发票需提供公司抬头、纳税人识别号、注册地址及电话、开户行及账号，开票周期为 3-5 个工作日。\n已开发票的订单退货时，发票需一并退回或配合冲红处理，否则可能影响退款进度。\n\n[2]（来源: 01-退货政策总则，相似度 0.45）\n退货政策总则\n本店商品自签收之日起 7 天内支持无理由退货，15 天内支持换货。\n退货需保证商品完好、附件齐全，吊牌、原包装、赠品需一并退回；影响二次销售的商品无法退货。\n生鲜食品、贴身衣物、定制类商品不支持无理由退货。\n退货入口：订单详情页 → 申请售后 → 退货退款，填写原因后等待商家审核，审核通过后按系统提示寄回商品。\n\n[3]（来源: 09-保修条款，相似度 0.45）\n保修条款\n数码类商品提供 12 个月保修，自物流签收之日起计算；小家电提供 6 个月保修。\n保修期内出现非人为性能故障的，提供免费维修或同型号更换服务。\n人为损坏、进水、私自拆修、超过保修期的故障不在免费保修范围内，可提供付费维修报价。\n申请保修需提供订单号，并附故障照片或视频；寄修运费：保修期内商家承担，过保客户承担。\n\n（如果以上片段与用户问题无关，请直接告知用户知识库中没有相关内容，不要编造。）"
+          }
+        ],
+        "session_id": "2a2a1aae-4f07-45ff-b65e-5154fbd53d31",
+        "retrievals": [
+          {
+            "query": "开增值税专用发票需要提供哪些资料",
+            "status": "hit",
+            "degraded": false,
+            "hits": [
+              {
+                "source": "11-发票政策",
+                "similarity": 0.65,
+                "snippet": "发票政策\n支持电子普通发票和增值税专用发票，可在下单时选择，或在收货后 30 天内补开。\n电子普通发票在申请后 24 小时内发送至预留邮箱，可自行下载打印，效力等同纸质发票。\n增值税专用发票需提供公司抬头、纳税人识别号、注册地址及电话、开户行及账号，开票周期为 3-5 个工作日。\n已开发票的订单退货时，发票需一并退回或配合冲红处理，否则可能影响退款进度。"
+              },
+              {
+                "source": "01-退货政策总则",
+                "similarity": 0.45,
+                "snippet": "退货政策总则\n本店商品自签收之日起 7 天内支持无理由退货，15 天内支持换货。\n退货需保证商品完好、附件齐全，吊牌、原包装、赠品需一并退回；影响二次销售的商品无法退货。\n生鲜食品、贴身衣物、定制类商品不支持无理由退货。\n退货入口：订单详情页 → 申请售后 → 退货退款，填写原因后等待商家审核，审核通过后按系统提示寄回商品。"
+              },
+              {
+                "source": "09-保修条款",
+                "similarity": 0.45,
+                "snippet": "保修条款\n数码类商品提供 12 个月保修，自物流签收之日起计算；小家电提供 6 个月保修。\n保修期内出现非人为性能故障的，提供免费维修或同型号更换服务。\n人为损坏、进水、私自拆修、超过保修期的故障不在免费保修范围内，可提供付费维修报价。\n申请保修需提供订单号，并附故障照片或视频；寄修运费：保修期内商家承担，过保客户承担。"
+              }
+            ]
+          }
+        ]
+      },
+      "passed": true
+    },
+    {
+      "name": "missing_order_no_ticket",
+      "message": "请查询订单31415，查不到就告诉我",
+      "http_status": 200,
+      "elapsed_seconds": 7.01,
+      "response": {
+        "reply": "订单31415不存在，请确认订单号是否正确。如果订单号无误且问题持续，建议提供更详细的信息或联系人工客服进一步核实。",
+        "tool_calls": [
+          {
+            "tool_name": "query_order",
+            "tool_input": {
+              "order_id": "31415"
+            },
+            "tool_output": "{\"error\": \"订单 31415 不存在，请确认订单号是否正确\"}"
+          }
+        ],
+        "session_id": "205ad367-c41a-45fb-93a0-c9def7b3625c",
+        "retrievals": []
+      },
+      "passed": true
+    }
+  ],
+  "created_ticket_id": 9,
+  "all_passed": true,
+  "metadata_correction": "Actual service was running with low; original script had a stale hardcoded none label.",
+  "manual_reply_review": "Tool selection and ticket IDs passed. Open-ended replies still added unsupported handling deadlines; not a policy-faithfulness pass."
+}

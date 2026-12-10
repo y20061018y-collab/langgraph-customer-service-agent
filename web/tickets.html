@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工单中心 · 有序客服</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<style>
+:root { --nav:#111318; --bg:#f7f8fa; --ink:#18181b; --muted:#64676e; --line:#eaecee; --brand:#0d9488; --light:#ecfdf8; --deep:#0f766e; }
+* { box-sizing:border-box; }
+body { margin:0; font:14px/1.65 "Inter Variable","Noto Sans SC Variable","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif; -webkit-font-smoothing:antialiased; color:var(--ink); background:var(--bg); }
+button,input,textarea { font:inherit; color:inherit; }
+button,a { -webkit-tap-highlight-color:transparent; }
+button { cursor:pointer; }
+button:disabled { opacity:.5; cursor:default; }
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible { outline:2px solid var(--brand); outline-offset:3px; }
+svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; flex-shrink:0; }
+.icon-defs { position:absolute; width:0; height:0; overflow:hidden; }
+.shell { display:grid; grid-template-columns:232px minmax(0,1fr); min-height:100dvh; }
+.sidebar { background:#fff; padding:30px 20px; color:var(--ink); border-right:1px solid var(--line); }
+.brand { display:flex; align-items:center; gap:11px; margin:0 8px 31px; }
+.brand-mark { width:36px; height:36px; background:linear-gradient(118deg,#0f766e 0%,#0d9488 48%,#0284c7 100%); color:#fff; border-radius:11px; display:grid; place-items:center; }
+.brand-mark svg { width:25px; height:25px; }
+.brand-name { font-size:18px; font-weight:700; letter-spacing:-.01em; color:var(--ink); }
+.new-chat { width:100%; display:flex; align-items:center; justify-content:center; gap:9px; background:#18181b; color:#fff; border:0; border-radius:999px; padding:11px 12px; font-weight:600; text-decoration:none; font-size:13px; margin-bottom:18px; transition:background .15s,transform .12s; }
+.new-chat:hover { background:#000; }
+.new-chat:active { transform:scale(.98); }
+.brand small { display:block; font:10px/1.6 Consolas,monospace; letter-spacing:1.5px; color:var(--muted); font-weight:400; }
+.nav { display:grid; gap:7px; }
+.nav a { display:flex; align-items:center; gap:10px; padding:11px 12px; color:var(--muted); text-decoration:none; font-size:13px; border-radius:9px; transition:background .15s,color .15s; }
+.nav a svg { width:17px; height:17px; }
+.nav a:hover:not([aria-current]) { background:#f2f4f6; color:var(--ink); }
+.nav a[aria-current] { background:var(--light); color:var(--deep); font-weight:600; }
+.side-note { border-top:1px solid var(--line); padding:20px 8px 0; margin-top:30px; }
+.side-note strong { font-size:12px; display:flex; align-items:center; gap:8px; font-weight:500; }
+.side-note p { font-size:11px; color:var(--muted); margin:8px 0 0; }
+.dot { width:7px; height:7px; border-radius:50%; display:inline-block; background:#7bc9b0; flex-shrink:0; }
+.workspace { min-width:0; }
+.topbar { height:85px; padding:0 34px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); background:#fff; font-size:12px; gap:10px; }
+.topbar span { color:var(--muted); }
+.badge { border:1px solid var(--line); padding:4px 9px; border-radius:6px; font-size:11px; white-space:nowrap; }
+.mobile-back { display:none; color:var(--brand); text-decoration:none; }
+.page { padding:30px 32px; max-width:1700px; margin:0 auto; }
+.eyebrow { font:10px/1.5 Consolas,monospace; letter-spacing:1.4px; color:var(--muted); margin:0 0 5px; }
+.heading { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:24px; }
+h1 { font-size:23px; margin:0; font-weight:650; letter-spacing:-.02em; }
+.subtitle { font-size:12px; color:var(--muted); margin:6px 0 0; }
+.button { padding:8px 13px; border:1px solid var(--line); border-radius:8px; background:#fff; font-size:12px; white-space:nowrap; }
+.button.primary { background:var(--brand); color:white; border-color:var(--brand); border-radius:999px; transition:background .15s,transform .12s; }
+.button.primary:hover { background:var(--deep); }
+.button.primary:active { transform:scale(.97); }
+.filters { background:#fff; border:1px solid var(--line); border-radius:12px; padding:15px; display:flex; align-items:center; justify-content:space-between; gap:14px; margin-bottom:18px; flex-wrap:wrap; }
+.tabs { display:flex; gap:5px; flex-wrap:wrap; }
+.tab { border:0; background:transparent; border-radius:7px; padding:7px 12px; font-size:12px; color:var(--muted); }
+.tab[aria-pressed="true"] { background:var(--light); color:var(--brand); font-weight:600; }
+.search { display:flex; gap:8px; align-items:center; }
+input,textarea { border:1px solid #d4d8dc; border-radius:8px; padding:9px 11px; background:#fafbfc; font-size:12px; }
+.search input { width:165px; min-width:0; }
+.ticket-layout { display:grid; grid-template-columns:310px minmax(0,1fr); gap:20px; align-items:start; }
+.list-panel,.detail { background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; min-width:0; }
+.panel-heading { padding:16px 18px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; gap:10px; align-items:center; }
+.panel-heading h2 { font-size:13px; font-weight:600; margin:0; }
+.count { font-size:11px; color:var(--muted); }
+.ticket-list { max-height:650px; overflow-y:auto; }
+.ticket-item { display:block; width:100%; text-align:left; border:0; border-bottom:1px solid var(--line); padding:18px; background:white; }
+.ticket-item:last-child { border-bottom:0; }
+.ticket-item:hover { background:#f3faf7; }
+.ticket-item[aria-current="true"] { background:var(--light); box-shadow:inset 3px 0 var(--brand); }
+.ticket-item { transition:background .15s; }
+.item-top { display:flex; justify-content:space-between; align-items:center; gap:9px; }
+.ticket-number { font:600 13px Consolas,monospace; }
+.status { display:inline-block; font-size:10px; padding:2px 8px; border-radius:5px; background:#fff3dd; color:#805b1d; white-space:nowrap; }
+.status.working { background:#ecfdf8; color:#0f766e; }
+.status.complete { background:#eaf5ef; color:#247462; }
+.item-reason { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; font-size:12px; margin:9px 0; overflow-wrap:anywhere; }
+.item-meta { font-size:10px; color:var(--muted); display:flex; justify-content:space-between; gap:9px; }
+.pagination { display:flex; align-items:center; justify-content:space-between; padding:13px; border-top:1px solid var(--line); gap:6px; }
+.pagination span { font-size:10px; color:var(--muted); }
+.pagination .button { font-size:11px; padding:6px 9px; }
+.detail-content { padding:23px; }
+.detail-title { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:20px; }
+.detail-title h2 { font-size:20px; margin:0; }
+.created { font-size:11px; color:var(--muted); margin:4px 0 0; }
+.progress { display:flex; align-items:center; gap:9px; margin-bottom:26px; }
+.progress-step { display:flex; align-items:center; gap:6px; font-size:11px; color:#66778d; white-space:nowrap; }
+.progress-step b { width:23px; height:23px; border:1px solid var(--line); border-radius:50%; display:grid; place-items:center; font:10px Consolas,monospace; }
+.progress-step.reached { color:var(--brand); }
+.progress-step.reached b { background:var(--light); border-color:#c8ebe2; }
+.progress-line { height:1px; background:var(--line); flex:1; }
+.section { margin-top:24px; }
+.section h3 { font-size:12px; margin:0 0 11px; font-weight:600; }
+.reason { font-size:13px; white-space:pre-wrap; overflow-wrap:anywhere; margin:0; }
+.order-box { padding:14px 16px; border:1px solid var(--line); border-radius:10px; background:#f7f8fa; }
+.order-top { display:flex; justify-content:space-between; gap:12px; font-size:12px; }
+.order-box p { font-size:11px; color:var(--muted); margin:7px 0 0; overflow-wrap:anywhere; }
+.timeline { list-style:none; margin:0; padding:0; }
+.timeline li { position:relative; padding:0 0 20px 23px; border-left:1px solid var(--line); margin-left:5px; }
+.timeline li:last-child { padding-bottom:0; border-left-color:transparent; }
+.timeline li:before { content:""; position:absolute; left:-4px; top:6px; width:7px; height:7px; border-radius:50%; background:#9cc5bd; }
+.event-top { font-size:12px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:5px; }
+.event-top time { font-size:10px; color:var(--muted); }
+.timeline p { font-size:12px; color:var(--muted); white-space:pre-wrap; overflow-wrap:anywhere; margin:5px 0 0; }
+.note-label { display:block; font-size:12px; margin-bottom:8px; font-weight:600; }
+textarea { display:block; width:100%; min-height:100px; resize:vertical; font-size:13px; }
+.action-footer { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:12px; }
+.action-footer p { color:var(--muted); font-size:10px; margin:0; }
+.feedback { font-size:12px; margin:10px 0 0; color:#247462; }
+.feedback.error { color:#a53b3b; }
+.empty { padding:42px 24px; color:var(--muted); text-align:center; font-size:12px; }
+.empty strong { display:block; color:var(--ink); font-size:15px; margin-bottom:8px; }
+.detail-empty { padding:90px 35px; }
+.notice { font-size:11px; color:var(--muted); line-height:1.9; }
+.sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); }
+@media(min-width:1600px) { .page { padding:38px 4%; } .ticket-layout { grid-template-columns:350px minmax(0,1fr); } }
+@media(max-width:1100px) { .shell { grid-template-columns:190px minmax(0,1fr); } .ticket-layout { grid-template-columns:260px minmax(0,1fr); gap:14px; } .page { padding:24px 20px; } .detail-content { padding:18px; } .sidebar { padding:28px 14px; } }
+@media(max-width:900px) { .ticket-layout { grid-template-columns:1fr; } .ticket-list { max-height:350px; } .detail-empty { padding:40px 24px; } }
+@media(max-width:640px) { .shell { display:block; } .sidebar { display:none; } .topbar { height:61px; padding:0 16px; } .topbar .breadcrumb { display:none; } .mobile-back { display:inline; } .page { padding:22px 12px; } h1 { font-size:22px; } .heading { margin:0 5px 20px; } .filters { gap:12px; padding:12px; } .tabs { width:100%; justify-content:space-between; gap:0; } .tab { padding:7px 10px; } .search { width:100%; } .search input { flex:1; width:0; font-size:16px; } .detail-content { padding:18px 16px; } .ticket-list { max-height:320px; } .action-footer { align-items:flex-start; } .action-footer p { max-width:180px; } .progress { gap:6px; } .progress-step { gap:4px; font-size:10px; } textarea { font-size:16px; } }
+@media(prefers-reduced-motion:reduce) { * { scroll-behavior:auto!important; } }
+</style>
+</head>
+<body>
+<svg class="icon-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="i-service" viewBox="0 0 24 24"><path d="M4 13v-2a8 8 0 0 1 16 0v6a3 3 0 0 1-3 3h-3"/><rect x="2" y="10" width="4" height="7" rx="2"/><rect x="18" y="10" width="4" height="7" rx="2"/><path d="M9 20h5"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-8 8H4l1.5-4A8 8 0 1 1 20 11.5Z"/><path d="M8 10h8M8 14h5"/></symbol>
+<symbol id="i-ticket" viewBox="0 0 24 24"><path d="M4 4h16v5a3 3 0 0 0 0 6v5H4v-5a3 3 0 0 0 0-6V4Z"/><path d="M14 5v2m0 3v2m0 3v2m0 2v1"/></symbol>
+</defs></svg>
+<div class="shell">
+  <aside class="sidebar" aria-label="工作台导航"><div class="brand"><span class="brand-mark"><svg aria-hidden="true"><use href="#i-service"/></svg></span><div class="brand-name">有序客服<small>SERVICE WORKSPACE</small></div></div><a class="new-chat" href="/"><svg aria-hidden="true"><use href="#i-plus"/></svg>新建会话</a><nav class="nav"><a href="/"><svg aria-hidden="true"><use href="#i-chat"/></svg>客服对话</a><a href="/tickets.html" aria-current="page"><svg aria-hidden="true"><use href="#i-ticket"/></svg>工单中心</a></nav><div class="side-note"><strong><span class="dot"></span>电商售后 · 演示空间</strong><p>查看工单，记录每一步处理。</p></div></aside>
+  <main class="workspace">
+    <header class="topbar"><div class="breadcrumb"><span>服务空间 / </span><strong>工单中心</strong></div><a href="/" class="mobile-back">← 返回客服对话</a></header>
+    <div class="page">
+      <div class="heading"><div><p class="eyebrow">TICKET CENTER</p><h1>把问题接住，把进展留下。</h1><p class="subtitle">从待处理到已完成，每一步都有记录。</p></div><button type="button" class="button" id="refresh">刷新列表</button></div>
+      <div class="filters"><div class="tabs" role="group" aria-label="按工单状态筛选"><button class="tab" type="button" data-status="" aria-pressed="true">全部</button><button class="tab" type="button" data-status="待处理" aria-pressed="false">待处理</button><button class="tab" type="button" data-status="处理中" aria-pressed="false">处理中</button><button class="tab" type="button" data-status="已完成" aria-pressed="false">已完成</button></div><form class="search" id="search"><label class="sr-only" for="order-search">按完整订单号查找</label><input id="order-search" placeholder="输入完整订单号" maxlength="32" autocomplete="off"><button class="button" type="submit">查找</button></form></div>
+      <div class="ticket-layout">
+        <section class="list-panel" aria-label="工单列表"><div class="panel-heading"><h2>服务工单</h2><span id="count" class="count" role="status"></span></div><div class="ticket-list" id="ticket-list"></div><div class="pagination"><button class="button" type="button" id="previous">上一页</button><span id="page-label"></span><button class="button" type="button" id="next">下一页</button></div></section>
+        <section class="detail" id="detail" aria-label="工单详情" aria-live="polite"></section>
+      </div>
+      <p class="notice">处理记录保存在演示数据库中。当前工单中心供内部演示使用，尚未加入账号鉴权；请勿填入真实客户隐私。</p>
+    </div>
+  </main>
+</div>
+<script>
+(function () {
+  'use strict';
+  var list = document.getElementById('ticket-list'), detail = document.getElementById('detail');
+  var filter = '', orderSearch = '', offset = 0, limit = 20, total = 0;
+  var selected = null, active = null, saving = false, loadingList = false, listVersion = 0, detailVersion = 0;
+  var nextStatus = {'待处理':'处理中', '处理中':'已完成'};
+  var statuses = ['待处理', '处理中', '已完成'];
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+  function date(value) { return new Date(value).toLocaleString('zh-CN', {hour12:false}); }
+  function statusTag(value) { return el('span', 'status' + (value === '处理中' ? ' working' : value === '已完成' ? ' complete' : ''), value); }
+  function empty(target, title, copy, extra) { target.replaceChildren(); var box = el('div', 'empty' + (extra ? ' ' + extra : '')); box.appendChild(el('strong', null, title)); box.appendChild(el('div', null, copy)); target.appendChild(box); }
+  async function request(url, options) {
+    var controller = new AbortController(), timer = setTimeout(function () { controller.abort(); }, 20000);
+    try {
+      var res = await fetch(url, Object.assign({}, options, {signal:controller.signal}));
+      var data; try { data = await res.json(); } catch (_) { throw new Error('服务返回了无法识别的结果，请检查后端服务'); }
+      if (!res.ok) throw new Error(typeof data.detail === 'string' ? data.detail : '请求未完成（' + res.status + '），请刷新核实');
+      return data;
+    } catch (err) { if (err.name === 'AbortError') throw new Error('请求超时，请刷新核实处理结果后再操作'); throw err; }
+    finally { clearTimeout(timer); }
+  }
+  function updateControls() {
+    document.querySelectorAll('.tab, #search button, #order-search, #refresh, .ticket-item').forEach(function (b) { b.disabled = saving; });
+    document.getElementById('previous').disabled = saving || loadingList || offset === 0;
+    document.getElementById('next').disabled = saving || loadingList || offset + limit >= total;
+    document.getElementById('page-label').textContent = total ? (offset + 1) + '–' + Math.min(offset + limit, total) : '暂无工单';
+  }
+  async function loadList() {
+    if (saving) return;
+    var version = ++listVersion; loadingList = true; updateControls();
+    empty(list, '正在加载工单', '请稍候…'); document.getElementById('count').textContent = '';
+    var query = new URLSearchParams({limit:String(limit), offset:String(offset)});
+    if (filter) query.set('status', filter); if (orderSearch) query.set('order_id', orderSearch);
+    try {
+      var data = await request('/api/tickets?' + query);
+      if (version !== listVersion) return;
+      total = data.total;
+      if (offset > 0 && offset >= total) { offset = Math.max(0, Math.floor((total - 1) / limit) * limit); return loadList(); }
+      list.replaceChildren(); document.getElementById('count').textContent = total + ' 条';
+      if (!data.items.length) empty(list, '没有符合条件的工单', '可调整筛选，或返回客服对话申请人工跟进。');
+      data.items.forEach(function (t) {
+        var b = el('button', 'ticket-item'); b.type = 'button'; b.dataset.ticket = t.ticket_id; b.setAttribute('aria-current', String(t.ticket_id === selected));
+        var top = el('div', 'item-top'); top.appendChild(el('span', 'ticket-number', '#' + t.ticket_id)); top.appendChild(statusTag(t.status)); b.appendChild(top);
+        b.appendChild(el('p', 'item-reason', t.reason)); var meta = el('div', 'item-meta'); meta.appendChild(el('span', null, '订单 ' + t.order_id)); meta.appendChild(el('span', null, date(t.created_at))); b.appendChild(meta);
+        b.addEventListener('click', function () { loadDetail(t.ticket_id, true); }); list.appendChild(b);
+      });
+    } catch (err) { if (version === listVersion) { total = 0; empty(list, '工单列表暂时不可用', err.message + '。可点击刷新列表重试。'); } }
+    finally { if (version === listVersion) { loadingList = false; updateControls(); } }
+  }
+  async function loadDetail(id, scroll) {
+    if (saving) return;
+    var version = ++detailVersion; selected = id; active = null;
+    var url = new URL(window.location.href); url.searchParams.set('ticket', id); history.replaceState(null, '', url);
+    document.querySelectorAll('.ticket-item').forEach(function (b) { b.setAttribute('aria-current', String(Number(b.dataset.ticket) === id)); });
+    empty(detail, '正在查询工单 #' + id, '读取订单与处理记录…', 'detail-empty');
+    try { var data = await request('/api/tickets/' + id); if (version !== detailVersion) return; active = data; renderDetail(data); }
+    catch (err) { if (version !== detailVersion) return; empty(detail, '工单详情暂时不可用', err.message, 'detail-empty'); var retry = el('button', 'button', '重新查询'); retry.type = 'button'; retry.addEventListener('click', function () { loadDetail(id); }); detail.firstChild.appendChild(retry); }
+    if (scroll && window.matchMedia('(max-width:900px)').matches) detail.scrollIntoView({block:'start'});
+  }
+  function renderDetail(t) {
+    detail.replaceChildren(); var content = el('div', 'detail-content'); detail.appendChild(content);
+    var heading = el('div', 'detail-title'), left = el('div'); left.appendChild(el('h2', null, '工单 #' + t.ticket_id)); left.appendChild(el('p', 'created', '创建于 ' + date(t.created_at))); heading.appendChild(left); heading.appendChild(statusTag(t.status)); content.appendChild(heading);
+    var progress = el('div', 'progress'); progress.setAttribute('aria-label', '当前状态：' + t.status);
+    statuses.forEach(function (s, i) { if (i) progress.appendChild(el('span', 'progress-line')); var step = el('span', 'progress-step' + (i <= statuses.indexOf(t.status) ? ' reached' : '')); step.appendChild(el('b', null, String(i + 1))); step.appendChild(el('span', null, s)); progress.appendChild(step); }); content.appendChild(progress);
+    function section(title) { var s = el('section', 'section'); s.appendChild(el('h3', null, title)); content.appendChild(s); return s; }
+    section('客户反馈').appendChild(el('p', 'reason', t.reason));
+    var orderBox = el('div', 'order-box'), orderTop = el('div', 'order-top'); orderTop.appendChild(el('strong', null, '订单 ' + t.order_id)); orderTop.appendChild(el('span', null, t.order.status + ' · ' + t.order.logistics_status)); orderBox.appendChild(orderTop); orderBox.appendChild(el('p', null, t.order.logistics_detail)); section('关联订单').appendChild(orderBox);
+    var timeline = el('ol', 'timeline');
+    if (!t.events.some(function (e) { return e.from_status === null; })) {
+      var legacy = el('li'); legacy.appendChild(el('div', 'event-top', '工单创建 · ' + date(t.created_at))); legacy.appendChild(el('p', null, '历史工单，创建时未记录操作日志。')); timeline.appendChild(legacy);
+    }
+    t.events.forEach(function (e) { var item = el('li'), top = el('div', 'event-top'); top.appendChild(el('strong', null, e.from_status ? e.from_status + ' → ' + e.to_status : '工单创建')); var time = el('time', null, date(e.created_at)); time.dateTime = e.created_at; top.appendChild(time); item.appendChild(top); item.appendChild(el('p', null, e.note)); timeline.appendChild(item); }); section('处理记录').appendChild(timeline);
+    var action = section(nextStatus[t.status] ? '记录本次处理' : '处理结果');
+    if (!nextStatus[t.status]) { action.appendChild(el('p', 'notice', '该工单已完成。处理说明与状态变更已保留在上方记录中。')); return; }
+    var form = el('form'); form.id = 'update-form'; var label = el('label', 'note-label', '处理说明'); label.htmlFor = 'note'; form.appendChild(label);
+    var note = el('textarea'); note.id = 'note'; note.name = 'note'; note.required = true; note.maxLength = 2000; note.placeholder = t.status === '待处理' ? '例如：已联系承运方核实，开始跟进物流异常。' : '记录核实结果和处理结论，再将工单标记为完成。'; form.appendChild(note);
+    var footer = el('div', 'action-footer'); footer.appendChild(el('p', null, '保存后将更新状态并新增一条处理记录。')); var submit = el('button', 'button primary', t.status === '待处理' ? '开始处理' : '完成工单'); submit.type = 'submit'; footer.appendChild(submit); form.appendChild(footer);
+    var feedback = el('p', 'feedback'); feedback.setAttribute('role', 'status'); form.appendChild(feedback);
+    var needsRefresh = false;
+    form.addEventListener('submit', async function (ev) {
+      ev.preventDefault(); if (saving || needsRefresh || active !== t) return;
+      var text = note.value.trim(); if (!text) { feedback.className = 'feedback error'; feedback.textContent = '请填写处理说明。'; note.focus(); return; }
+      saving = true; submit.disabled = true; note.disabled = true; updateControls(); feedback.className = 'feedback'; feedback.textContent = '正在保存，请勿重复提交…';
+      try {
+        var updated = await request('/api/tickets/' + t.ticket_id, {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({expected_status:t.status, status:nextStatus[t.status], note:text})});
+        active = updated; renderDetail(updated); var success = el('p', 'feedback', '已保存处理记录，状态已更新为“' + updated.status + '”。'); success.setAttribute('role', 'status'); detail.firstChild.appendChild(success);
+      } catch (err) {
+        needsRefresh = true;
+        feedback.className = 'feedback error'; feedback.textContent = err.message + '。请先重新查询，确认是否保存成功。';
+        var retry = el('button', 'button', '重新查询工单'); retry.type = 'button'; retry.addEventListener('click', function () { loadDetail(t.ticket_id); });
+        feedback.replaceChildren(document.createTextNode(feedback.textContent), document.createElement('br'), retry);
+        // 写入结果未知时，先重新查询状态，避免直接重发。
+        submit.disabled = true; note.disabled = false;
+      } finally { saving = false; updateControls(); if (active !== t) loadList(); }
+    });
+    action.appendChild(form);
+  }
+  document.querySelectorAll('[data-status]').forEach(function (b) { b.addEventListener('click', function () { if (saving) return; filter = b.dataset.status; offset = 0; document.querySelectorAll('[data-status]').forEach(function (other) { other.setAttribute('aria-pressed', String(other === b)); }); loadList(); }); });
+  document.getElementById('search').addEventListener('submit', function (e) { e.preventDefault(); if (saving) return; orderSearch = document.getElementById('order-search').value.trim(); offset = 0; loadList(); });
+  document.getElementById('refresh').addEventListener('click', loadList);
+  document.getElementById('previous').addEventListener('click', function () { if (offset && !saving && !loadingList) { offset = Math.max(0, offset - limit); loadList(); } });
+  document.getElementById('next').addEventListener('click', function () { if (offset + limit < total && !saving && !loadingList) { offset += limit; loadList(); } });
+  empty(detail, '选一张工单，开始跟进', '在左侧查看客户反馈，选中工单后记录处理进展。', 'detail-empty');
+  loadList(); var id = new URLSearchParams(window.location.search).get('ticket');
+  if (id && /^\d+$/.test(id) && Number.isSafeInteger(Number(id))) loadDetail(Number(id));
+})();
+</script>
+</body>
+</html>

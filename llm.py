@@ -33,9 +33,17 @@ def get_llm():
             "没有找到 LLM_API_KEY，请复制 .env.example 为 .env 并填入你的真实 key"
         )
 
+    options = {}
+    # Ollama 的 Qwen3 可设为 none，避免客服查询默认进入长时间思考。
+    # 未设置时不发送此字段，保持既有云端模型请求不变。
+    reasoning_effort = os.getenv("LLM_REASONING_EFFORT", "").strip()
+    if reasoning_effort:
+        options["reasoning_effort"] = reasoning_effort
+
     return ChatOpenAI(
         api_key=api_key,
         base_url=base_url,  # 为 None 时走 OpenAI 官方地址
         model=model_name,
         temperature=0,
+        **options,
     )

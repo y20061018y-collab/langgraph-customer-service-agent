@@ -88,12 +88,32 @@ docker compose exec app python scripts/build_kb.py --rebuild
 Dockerfile 使用 Python 3.14；本机开发环境为 Python 3.12.10；评测在 Docker 容器（Python 3.14.8）中运行。另需一个可用的 PostgreSQL。
 
 ```bash
-pip install -r requirements.txt
+uv venv .venv
+uv pip install -r requirements.txt --python .venv/Scripts/python.exe
 cp .env.example .env              # 填写 LLM_* / EMBEDDING_*，并必须设置 DATABASE_URL（未设置时启动即报错）
-python scripts/seed_data.py       # 灌入模拟订单
-python scripts/build_kb.py        # 构建向量库到 ./chroma_db
-uvicorn main:app --reload
+.venv/Scripts/python scripts/seed_data.py       # 灌入模拟订单
+.venv/Scripts/python scripts/build_kb.py        # 构建向量库到 ./chroma_db
+.venv/Scripts/python -m uvicorn main:app --reload
 ```
+
+### 本地 Ollama 千问对话
+
+本轮已切换到已安装的 `qwen3:8b`，通过 [Ollama 的 OpenAI 兼容接口](https://docs.ollama.com/api/openai-compatibility) 复用现有 `ChatOpenAI` 和工具调用链，无需新增模型 SDK。在 `.env` 中设置：
+
+```dotenv
+LLM_API_KEY=ollama
+LLM_BASE_URL=http://127.0.0.1:11434/v1
+LLM_MODEL_NAME=qwen3:8b
+LLM_REASONING_EFFORT=low
+```
+
+`ollama` 是本地接口使用的占位值，不是真实 API key。`LLM_REASONING_EFFORT` 未设置或为空时不发送，保持既有云端模型调用方式；当前选用 `low` 启用 Qwen3 思考，`none` 可关闭思考以减少等待，但本轮关闭思考时出现回复与工单事实不一致。修改配置后需重启 API（Agent 在进程中缓存）。Docker 容器内访问宿主机时改用 `http://host.docker.internal:11434/v1`。
+
+对话模型在本地运行；本轮没有切换 embedding，政策查询仍使用智谱 `embedding-3` 接口，不能表述为“全部推理和数据均不离开本机”。现有 `EMBEDDING_*` 与其 key 保留原值。
+
+本机还安装了 `qwen3:14b`，但本轮加载时发生内存分配失败，未选用。8B 初测曾主动建单、误拒绝发票咨询和编造工单编号；补齐现有职责范围、收紧建单说明并开启思考后，5 个参与本次调优的真实场景的工具及编号一致性检查通过，热启动单轮约 7–23 秒。人工复核仍观察到无依据的处理时限建议，不能将此结果当作政策忠实度通过、完整评测或泛化证明，详见 [本地千问验证记录](docs/ollama-validation.md)。
+
+复测命令：`.venv/Scripts/python test_llm_config.py`（离线配置检查）；`.venv/Scripts/python scripts/verify_ollama.py`（调用真实本地模型和 embedding，会真实创建演示工单，需已启动演示 API）。原有 23 条与 10 条历史用例没有在本轮完整重跑。
 
 ### Embedding 配置
 
@@ -159,7 +179,55 @@ node web/markdown.test.js
 
 ## 演示
 
-服务启动后浏览器打开 <http://localhost:8000/>（端口以 `APP_PORT` 为准）即可使用演示界面：一个原生 HTML + JS 的单页（[`web/index.html`](web/index.html)），没有前端框架和构建步骤，由 FastAPI 在根路径提供。每条回复下方的"查看执行详情"可以展开，显示本轮调用了哪些工具（工具名、参数、返回摘要）和检索到的知识库片段（文件名、相似度、是否触发降级）。
+服务启动后浏览器打开 <http://localhost:8000/>（端口以 `APP_PORT` 为准）即可使用“有序客服”售后服务工作台：一个原生 HTML + JS 的单页（[`web/index.html`](web/index.html)），没有前端框架、外部字体或构建步骤，由 FastAPI 在根路径提供。
+
+- 桌面端展示会话导航、客服对话和服务信息三栏；手机端使用会话抽屉，服务信息在对话下方。
+- 三条场景入口分别用于订单物流、退换货政策和异常物流。点击只填入问题，发送后才调用 `/chat`；异常订单的人工跟进入口同样只填入申请，发送后可能真实创建演示工单。
+- 订单和工单卡片根据工具实际返回的数据生成；政策区展示本轮检索状态、文档来源、相似度与片段。处理过程在完整响应后展示，属于工具返回记录，并非实时流式追踪或模型内部思考过程。
+- 会话列表、草稿和卡片在当前页面内保留，可以切换；刷新后不恢复列表。后端仍按已有机制保存用户消息和最终回复，工具过程没有新增持久化。
+- 每条回复下方的“查看执行详情”保留工具参数、返回摘要及检索片段。请求中禁止重复提交和切换会话；请求失败或等待超过 120 秒时显示错误，不自动重试，客户端超时不保证服务端操作取消。
+
+界面浏览器回归测试使用隔离的模拟响应，不访问真实模型或数据库。需要可用的 Playwright 和 Chromium：
+
+```bash
+node web/markdown.test.js
+node web/workspace.test.js
+# 如 Playwright 安装在其他位置，可指定模块入口：
+node web/workspace.test.js --playwright-module <playwright模块路径>
+# 可通过 PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH 指定已有 Chromium 可执行文件
+```
+
+只预览界面（不能进行真实对话）：`python -m http.server 8765 --bind 127.0.0.1 --directory web`，然后打开 <http://127.0.0.1:8765/>。真实业务演示仍需启动上述 FastAPI、PostgreSQL 和模型服务。
+
+### 工单处理闭环
+
+对话里创建工单后，可点击工单卡片上的“查看工单与处理进展”，或从导航进入 `/tickets.html`（`/tickets` 也可访问）。工单中心直接读写 PostgreSQL，不调用模型。
+
+- 按状态筛选、按完整订单号查询，分页查看工单及关联订单、物流信息和处理记录。
+- 状态按“待处理 → 处理中 → 已完成”推进，每次必须填写 1–2000 字的非空处理说明；不支持跳过、倒退或重新打开已完成工单。
+- 建单会在同一事务中写入创建记录；后续更新使用行锁和预期状态检查，将状态与处理记录一起提交。重复提交或并发修改返回 `409`，不会重复追加记录。
+- 新增 `ticket_events` 表，首次访问工单接口或工具时由 `ensure_tables()` 创建；不修改已有表和工单。升级后需重启服务或重新构建容器。旧工单没有创建记录时，界面明确标记为历史工单，不补造日志。
+- 写入失败或超时后先重新查询，再决定下一步操作，不自动重试写入。此功能是人工处理记录，不等于 Agent 工具调用前的人工审批（HITL）。
+
+| 接口 | 用途 |
+| --- | --- |
+| `GET /api/tickets` | 参数：`status`、`order_id`、`limit`（默认 20，上限 100）、`offset`；返回 `items`、`total`、`limit`、`offset` |
+| `GET /api/tickets/{ticket_id}` | 返回工单、关联 `order` 与按顺序排列的 `events` |
+| `PATCH /api/tickets/{ticket_id}` | 请求：`expected_status`、`status`、`note`；返回更新后的完整详情；不存在返回 `404`，状态冲突返回 `409`，输入不合法返回 `422`，数据库不可用返回 `503` |
+
+数据库集成检查需要独立的、名称以 `_test` 结尾的 PostgreSQL 数据库。只清理该次创建的唯一测试订单及其关联记录，不调用真实模型或 embedding：
+
+```powershell
+$env:TICKET_TEST_DATABASE_URL = 'postgresql+asyncpg://用户:密码@127.0.0.1:5432/customer_service_test'
+.venv/Scripts/python test_tickets.py
+node web/tickets.test.js
+```
+
+浏览器检查同样支持 `--playwright-module` 和 `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`。默认使用隔离接口响应；指定 `TICKET_BROWSER_BASE_URL` 与 `TICKET_BROWSER_ID` 后，会额外将该真实测试工单从待处理推进至已完成，并刷新验证持久化。请仅指定可用于测试的演示工单。
+
+工单中心沿用现有 API 无鉴权的限制，只适合可信环境中的内部演示；公开部署前需补齐身份与订单访问控制。状态更新者尚未绑定账号，日志仅记录变更、说明和时间。
+
+下方 GIF 为界面改版前的历史录制，用于展示原有业务行为，不代表当前工作台布局。
 
 ![演示](docs/demo.gif) 
 
@@ -168,7 +236,15 @@ node web/markdown.test.js
 - 对话模型：deepseek-flash（作者按录制时 `.env` 里的 `LLM_MODEL_NAME` 填写）
 - Embedding 模型：embedding-3（`.env.example` 的默认值是智谱 `embedding-3`；录制时若改过 `EMBEDDING_MODEL_NAME` 以实际为准）
 
-> `docs/demo.gif` 演示了订单查询和分期付款检索。演示用的 4 条对话和预期现象见 [docs/demo-script.md](docs/demo-script.md)。
+> `docs/demo.gif` 是改版前订单查询和分期付款检索的历史录制。新版 [演示脚本](docs/demo-script.md) 与 [作品集材料](docs/portfolio/README.md) 已另行整理。
+
+### 新版作品集材料
+
+本地预览：`python -m http.server 18766 --bind 127.0.0.1 --directory docs/portfolio`，打开 <http://127.0.0.1:18766/>。
+
+包含中文案例文案、五张实际页面截图、原 48.6 秒人工工单视频，以及新增 94.6 秒真实本地千问到工单完成的录屏（H.264、1920 × 1080、30 fps）。新视频使用模拟业务数据，真实调用 `qwen3:8b` 查询订单，再根据用户明确且受限的示例请求创建工单，人工处理完成后刷新核实记录。
+
+此前 `deepseek-flash` 服务返回 402 后，经用户授权切换到 Ollama `qwen3:8b` 并完成补录；知识库仍使用 `embedding-3`。本地模型自由问法尚存在无依据的处理时限建议，受限示例不代表完整可靠性。素材验收后，已导入本地作品集的 [中文案例页](http://127.0.0.1:3300/zh/projects/customer-service-agent) 与 [英文案例页](http://127.0.0.1:3300/en/projects/customer-service-agent)，没有新增公网部署。素材来源、SHA-256、录制事件与检查记录见 [材料说明](docs/portfolio/README.md)。
 
 界面所需的检索信息来自 `POST /chat` 响应里新增的 `retrievals` 字段（`query`、`status`、`degraded`、`hits[source, similarity, snippet]`）。`status` 取值 `hit` / `not_found`（全部低于阈值）/ `kb_not_built` / `error`（检索异常，如 embedding 接口或网络故障）/ `unknown`（输出格式无法识别，此时 `degraded` 为 `null`）。它由 `search_knowledge` 的输出文本解析而来（见 `retrieval_trace.py` 的 `parse_retrieval`），原有字段不变；被相似度阈值过滤掉的片段不会出现在其中。
 

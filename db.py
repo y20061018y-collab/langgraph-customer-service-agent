@@ -73,6 +73,23 @@ class Ticket(Base):
     )
 
 
+class TicketEvent(Base):
+    """工单创建与状态变更记录，和对应业务操作一起提交。"""
+
+    __tablename__ = "ticket_events"
+
+    event_id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
+    ticket_id: Mapped[int] = mapped_column(
+        ForeignKey("tickets.ticket_id", ondelete="CASCADE"), index=True
+    )
+    from_status: Mapped[str | None] = mapped_column(String(32))
+    to_status: Mapped[str] = mapped_column(String(32))
+    note: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+
+
 class ChatMessage(Base):
     """对话历史表（V6）：按会话持久化 user / assistant 的最终消息。
 

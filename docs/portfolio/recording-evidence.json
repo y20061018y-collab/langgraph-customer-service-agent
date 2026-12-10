@@ -1,0 +1,57 @@
+{
+  "recorded_at": "2026-10-31T12:10:38.039Z",
+  "mode": "real-browser-real-api-real-postgresql",
+  "business_data": "simulated",
+  "llm_calls": 0,
+  "audio": "silent-browser-recording",
+  "ticket_id": 2,
+  "steps": [
+    {
+      "seconds": 0.92,
+      "text": "有序客服：从售后咨询，到人工跟进"
+    },
+    {
+      "seconds": 6.08,
+      "text": "按状态与订单号，找到待跟进的问题"
+    },
+    {
+      "seconds": 11.14,
+      "text": "查看客户反馈、物流状态与已有记录"
+    },
+    {
+      "seconds": 16.68,
+      "text": "填写处理说明，再开始人工跟进"
+    },
+    {
+      "seconds": 23.44,
+      "text": "状态已更新，处理说明同步写入数据库"
+    },
+    {
+      "seconds": 28.96,
+      "text": "记录处理结论，将工单标记为完成"
+    },
+    {
+      "seconds": 35.6,
+      "text": "创建、跟进、完成：处理过程可以回看"
+    },
+    {
+      "seconds": 41.18,
+      "text": "刷新后，状态与三条处理记录仍然保留"
+    }
+  ],
+  "api_checks": [
+    {
+      "action": "start-processing",
+      "http_status": 200,
+      "status": "处理中"
+    },
+    {
+      "action": "complete",
+      "http_status": 200,
+      "status": "已完成"
+    }
+  ],
+  "persistence_verified": true,
+  "output": "assets/ticket-workflow.mp4",
+  "sha256": "6ae7aaef0c723d1ee224105e2bcb3fb26493966f16edbec437c7e41745fb87c0"
+}

@@ -1,0 +1,38 @@
+{
+  "captured_at": "2026-10-31T12:08:06.343Z",
+  "mode": "real-browser-real-postgresql",
+  "data": "simulated-business-data",
+  "model_invocations": 0,
+  "assets": [
+    {
+      "file": "assets/workspace-desktop.png",
+      "title": "桌面客服工作台与场景入口",
+      "source_path": "/",
+      "sha256": "d68e607f169314d1b31165e7961426802c239c9d68f018b2248470aab907a368"
+    },
+    {
+      "file": "assets/ticket-pending.png",
+      "title": "真实数据库中的待处理演示工单",
+      "source_path": "/tickets.html?ticket=2",
+      "sha256": "ed76bea1bef4d8115b55602d5ee2088df046745e51a1bf02605ac7e8eb100ccc"
+    },
+    {
+      "file": "assets/ticket-completed.png",
+      "title": "真实数据库中的已完成工单及处理记录",
+      "source_path": "/tickets.html?ticket=1",
+      "sha256": "8dacdc31728fdbf51b7b9b3400830198811066fdff4e903e6167699757ab71ce"
+    },
+    {
+      "file": "assets/workspace-mobile.png",
+      "title": "手机端客服工作台",
+      "source_path": "/",
+      "sha256": "a0c0805b7f749b3d6299eccdda4ad59430a001c039b3795a90d57552f1ae3af4"
+    },
+    {
+      "file": "assets/ticket-mobile.png",
+      "title": "手机端工单详情",
+      "source_path": "/tickets.html?ticket=1",
+      "sha256": "9c886bb723a1131abef7e194f3fb52db945f4861c978738ca5e93d50bb09d385"
+    }
+  ]
+}

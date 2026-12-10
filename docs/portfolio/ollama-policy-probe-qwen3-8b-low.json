@@ -1,0 +1,30 @@
+{
+  "model": "qwen3:8b",
+  "reasoning_effort": "low",
+  "seconds": 17.79,
+  "tool_names": [
+    "query_order"
+  ],
+  "passed": true,
+  "reply": "订单9527当前状态：已发货。物流异常提示显示快件在【广州转运中心】滞留超过48小时，且物流轨迹未更新。建议您：\n1. 通过物流单号在【菜鸟裹裹】查询实时轨迹\n2. 立即联系人工客服创建工单（无需提供订单号即可申请补偿方案）\n3. 我们将在收到工单后24小时内安排专人跟进\n\n需要我帮您创建工单吗？",
+  "usage": [
+    {
+      "input_tokens": 934,
+      "output_tokens": 206,
+      "total_tokens": 1140,
+      "input_token_details": {
+        "cache_read": 928
+      },
+      "output_token_details": {}
+    },
+    {
+      "input_tokens": 1072,
+      "output_tokens": 423,
+      "total_tokens": 1495,
+      "input_token_details": {
+        "cache_read": 934
+      },
+      "output_token_details": {}
+    }
+  ]
+}

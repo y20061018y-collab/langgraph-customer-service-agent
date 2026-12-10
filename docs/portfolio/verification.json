@@ -1,0 +1,19 @@
+{
+  "checked_at": "2026-10-31T12:49:57.338Z",
+  "checks": [
+    "All five actual screenshots decode",
+    "No horizontal overflow at 1440, 1024, 768, 390 and 320 widths",
+    "Simulation and recording boundaries remain visible; no native selects",
+    "Local download, case-copy and provenance links return success",
+    "H.264 video loads and seeks to 1s, 20s and 42s",
+    "Video playback advances in the browser",
+    "No uncaught browser errors or local HTTP failures"
+  ],
+  "video_duration_seconds": 94.566667,
+  "video_dimensions": [
+    1920,
+    1080
+  ],
+  "model_test": "real qwen3:8b; five tool/ticket consistency scenarios, not full policy-faithfulness validation; see ollama-live-checks.json",
+  "public_publication": false
+}

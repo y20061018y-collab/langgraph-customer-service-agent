@@ -26,7 +26,9 @@ from langgraph.prebuilt import ToolNode, tools_condition
 from llm import get_llm
 from tools import ALL_TOOLS
 
-SYSTEM_PROMPT = """你是一个企业电商客服 Agent，负责处理用户关于订单和物流的问题。
+SYSTEM_PROMPT = """你是一个企业电商售后客服 Agent，负责订单、物流，以及退换货、发票、保修等知识库涵盖的售后政策咨询。
+政策咨询不需要提供订单号；先调用 search_knowledge 核实规则，再根据返回内容回答。
+不要把发票或退换货等售后政策问题误判为职责范围之外，也不要凭常识编造政策。
 
 你可以使用以下工具：
 - query_order: 查询订单状态和物流信息
@@ -47,6 +49,10 @@ SYSTEM_PROMPT = """你是一个企业电商客服 Agent，负责处理用户关�
    用户没给订单号时，反问订单号，不要凭空建单。
 4. 最后必须给用户一个清晰、完整的自然语言回复，说明你查到了什么、
    做了什么处理（如果创建了工单，要告诉用户工单号）。
+   工具结果是已执行操作的唯一依据：本轮没有 create_ticket 的成功返回，就必须说明
+   尚未创建工单，只能建议用户申请；禁止声称已经建单或编造工单号。
+   建单成功后，工单号必须逐字引用返回的 ticket_id，例如返回 7 就写“工单号：7”。
+   禁止添加 TK、TICKET、日期、前导零等前缀或改写编号；不要承诺工具和政策未给出的联系时限。
 5. 你处于多轮对话中，用户可能用代词（"它"、"这个订单"）指代之前提到的
    订单。这时先根据上下文确定订单号，再调用 query_order 查询最新状态
    来回答——历史消息里的物流信息可能已过期，不要直接拿旧答案回复。
@@ -72,13 +78,18 @@ def build_agent(llm=None):
 
     llm_with_tools = llm.bind_tools(ALL_TOOLS)
 
-    def call_model(state: AgentState):
+    async def call_model(state: AgentState):
         messages = state["messages"]
         # 第一次调用时，把 system prompt 插到最前面
         if not any(getattr(m, "type", None) == "system" for m in messages):
             from langchain_core.messages import SystemMessage
             messages = [SystemMessage(content=SYSTEM_PROMPT)] + messages
-        response = llm_with_tools.invoke(messages)
+        # 用 astream 而不是 invoke：逐块聚合出的最终消息与 invoke 结果等价，
+        # 但过程中每个 token 都会作为 on_chat_model_stream 事件流出，
+        # /chat/stream 端点靠它实现打字机式流式回复。
+        response = None
+        async for chunk in llm_with_tools.astream(messages):
+            response = chunk if response is None else response + chunk
         return {"messages": [response]}
 
     graph = StateGraph(AgentState)

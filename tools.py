@@ -61,7 +61,10 @@ def search_knowledge(query: str) -> str:
 
 @tool
 async def create_ticket(order_id: str, reason: str) -> str:
-    """当判断需要人工介入时创建工单。输入订单号和创建原因，返回生成的工单号。"""
+    """仅在用户明确要求创建工单或人工跟进、且订单存在时创建工单。
+    用户仅查询订单或物流原因时禁止调用；物流异常和知识库建议建单不等于用户授权。
+    输入订单号和创建原因，返回生成的工单号。
+    """
     try:
         await db.ensure_tables()
         async with db.session_scope() as session:
@@ -72,6 +75,12 @@ async def create_ticket(order_id: str, reason: str) -> str:
             ticket = db.Ticket(order_id=order_id, reason=reason, status="待处理")
             session.add(ticket)
             await session.flush()  # 拿到自增主键 ticket_id
+            session.add(db.TicketEvent(
+                ticket_id=ticket.ticket_id,
+                from_status=None,
+                to_status="待处理",
+                note="客服对话创建工单",
+            ))
             result = {
                 "ticket_id": ticket.ticket_id,
                 "order_id": ticket.order_id,
